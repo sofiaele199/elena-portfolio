@@ -468,7 +468,7 @@ document.getElementById("shade").addEventListener("click",closeP);
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeP();setMenu(false)}});
 
 /* toolkit */
-const K=[["Commerce and growth",["Shopify","Shopify POS","Klaviyo","GA4","Google Ads","Merchant Center","Meta Ads","ShopMy"]],["Build",["HTML","CSS","JavaScript","WordPress","GitHub","Vercel","Claude Code","Codex","ChatGPT"]],["Automation and design",["Make","Telegram bots","Adobe Creative Cloud","Canva"]]];
+const K=[["Commerce and growth",["Shopify","Shopify POS","Klaviyo","GA4","Google Ads","Merchant Center","Meta Ads","ShopMy"]],["Build",["HTML","CSS","JavaScript","WordPress","GitHub","Vercel","Supabase","Resend","Claude Code","Codex","ChatGPT"]],["Automation and design",["Make","Telegram bots","Adobe Creative Cloud","Canva","Higgsfield","Fal"]]];
 const cats=document.getElementById("cats"),chips=document.getElementById("chips");
 cats.innerHTML=[["All tools",K.flatMap(k=>k[1])],...K].map(([n,l],i)=>`<button class="cat" type="button" data-c="${i-1}" aria-pressed="${!i}"><span class="n mono">${String(i).padStart(2,"0")}</span>${esc(n)}<span class="c mono">${l.length}</span></button>`).join("");
 let ci=0;chips.innerHTML=K.flatMap((k,c)=>k[1].map(t=>`<li class="chip" data-c="${c}" data-i="${ci}" style="--d:${ci++*40}"><i></i>${esc(t)}</li>`)).join("");
