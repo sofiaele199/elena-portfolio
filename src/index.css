@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #f4f3ee;
+  --color-foreground: #48372f;
+  --color-muted-foreground: #7a6a60;
+  --color-border: #ded8cc;
+  --color-primary: #48372f;
+}
+
+.dark {
+  --color-background: #221a16;
+  --color-foreground: #f4f3ee;
+  --color-muted-foreground: #b5a89d;
+  --color-border: #3d302a;
+  --color-primary: #f4f3ee;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+::selection {
+  background: #c8a1b1;
+  color: #48372f;
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
