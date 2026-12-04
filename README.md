@@ -12,4 +12,4 @@ npm run build    # production build in dist/
 
 ## Deploy
 
-Every push to `main` builds the site and publishes `dist/` to GitHub Pages through `.github/workflows/deploy.yml`. The custom domain lives in `public/CNAME`.
+The site is hosted on Vercel (project `elena-portfolio`, Vite preset). Every push to `main` deploys to production at byelenajimenez.com; other branches get preview URLs.
