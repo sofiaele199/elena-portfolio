@@ -80,8 +80,12 @@ export function folderBox(w: number, h: number) {
     const cell = (fw - 2 * gap) / 3
     return { x: w * 0.06, y: h * 0.42, w: fw, cell, gap, head: 92 }
   }
-  const fw = 606 * u
-  return { x: w - 102 * u - fw, y: h / 2 - 290 * u, w: fw, cell: 192 * u, gap: 12 * u, head: 140 * u }
+  // keep the folder clear of the vision copy column on narrow desktops / tablets
+  const textRight = Math.min(102, w * 0.071) + 380
+  const fw = Math.min(606 * u, w - textRight - 40 - 24)
+  const k = fw / (606 * u)
+  const gap = 12 * u * k
+  return { x: w - (k < 1 ? 24 : 102 * u) - fw, y: h / 2 - 290 * u * k, w: fw, cell: (fw - 2 * gap) / 3, gap, head: 140 * u * k }
 }
 /** where card j lands in the folder (the info card has no slot) */
 export const FOLDER_SLOT = [3, -1, 0, 1, 2, 4, 5]
@@ -787,7 +791,7 @@ export default function EaselShowcaseTemplate({
           <div className="ea-deck" aria-hidden="true">
             {DECK_IMG.map((k, i) => (
               <div key={k} ref={(el) => { deck.current[i] = el }} className="ea-card ea-c1">
-                <img src={pic(k)} alt="" width={260} height={282} draggable={false} style={{ objectPosition: "top" }} />
+                <img decoding="async" src={pic(k)} alt="" width={260} height={282} draggable={false} style={{ objectPosition: "top" }} />
               </div>
             ))}
           </div>
@@ -808,7 +812,7 @@ export default function EaselShowcaseTemplate({
           </div>
           <div className="ea-banner" data-rv>
             {SLIDES.map((k, i) => (
-              <img key={k} src={pic(k)} alt={i === slide ? SLIDE_NAMES[i] + " homepage" : ""} className={i === slide ? "on" : ""} width={1400} height={560} draggable={false} style={{ objectPosition: "top" }} />
+              <img decoding="async" key={k} src={pic(k)} alt={i === slide ? SLIDE_NAMES[i] + " homepage" : ""} className={i === slide ? "on" : ""} width={1400} height={560} draggable={false} style={{ objectPosition: "top" }} />
             ))}
             <span className="ea-switch" aria-hidden="true">
               <i />
@@ -916,7 +920,7 @@ export default function EaselShowcaseTemplate({
                 </div>
               ) : (
                 <div key={k + j} ref={(el) => { deck2.current[j] = el }} className="ea-card ea-c2">
-                  <img src={pic(k)} alt="" width={230} height={230} draggable={false} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic(k)} alt="" width={230} height={230} draggable={false} style={{ objectPosition: "top" }} />
                 </div>
               ),
             )}
@@ -975,9 +979,9 @@ export default function EaselShowcaseTemplate({
                   <Svg d={ICON.grid} size={9} /> Storefront
                 </span>
                 <div className="ea-pile" aria-hidden="true">
-                  <img src={pic("merdulie1")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
-                  <img src={pic("merdulie2")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
-                  <img src={pic("merdulie0")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic("merdulie1")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic("merdulie2")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic("merdulie0")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
                   <span className="ea-tag ea-blue ea-t9">25 designers</span>
                 </div>
                 <h3 className="ea-h4">A full rebuild on Shopify</h3>
@@ -986,7 +990,7 @@ export default function EaselShowcaseTemplate({
               </article>
               <article className="ea-bcard ea-img" data-rv>
                 <div className="ea-photo">
-                  <img src={pic("merdulie-desktop")} alt="Merdulié homepage on desktop" width={550} height={300} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic("merdulie-desktop")} alt="Merdulié homepage on desktop" width={550} height={300} style={{ objectPosition: "top" }} />
                 </div>
                 <h3 className="ea-h4">Google: +56% organic search</h3>
                 <p className="ea-small">Technical SEO, site speed and metadata across the catalog, plus Merchant Center and Search and Shopping campaigns. Google is now the store's strongest digital channel.</p>
@@ -996,7 +1000,7 @@ export default function EaselShowcaseTemplate({
             <div className="ea-col ea-col-r">
               <article className="ea-bcard ea-img" data-rv>
                 <div className="ea-photo ea-blueph">
-                  <img src={pic("merdulie-app")} alt="Merdulié home-screen web app" width={550} height={300} style={{ objectPosition: "top" }} />
+                  <img decoding="async" src={pic("merdulie-app")} alt="Merdulié home-screen web app" width={550} height={300} style={{ objectPosition: "top" }} />
                 </div>
                 <h3 className="ea-h4">Custom code: a size predictor and an app</h3>
                 <p className="ea-small">A size predictor and a home-screen web app with branded icons and app-style navigation.</p>
@@ -1084,12 +1088,12 @@ export default function EaselShowcaseTemplate({
           {WALL.map((k, i) =>
             k ? (
               <div key={k} ref={(el) => { wall.current[i] = el }} className="ea-wall" aria-hidden="true">
-                <img src={pic(k)} alt="" width={195} height={210} style={{ objectPosition: "top" }} />
+                <img decoding="async" src={pic(k)} alt="" width={195} height={210} style={{ objectPosition: "top" }} />
               </div>
             ) : null,
           )}
           <div ref={banner} className="ea-orange">
-            <img src={pic("studio")} alt="Asterlane Digital homepage" width={780} height={920} style={{ objectPosition: "top" }} />
+            <img decoding="async" src={pic("studio")} alt="Asterlane Digital homepage" width={780} height={920} style={{ objectPosition: "top" }} />
             <div className="ea-orange-ui">
               <span className="ea-tag ea-redtag ea-t10">Web and social</span>
               <button type="button" className={"ea-like" + (liked ? " on" : "")} aria-pressed={liked} onClick={() => setLiked((l) => !l)}>
@@ -1140,7 +1144,7 @@ export default function EaselShowcaseTemplate({
                   <div className="ea-file-body" id={"file-" + p.id} role="region" aria-label={p.name} {...({ inert: open ? undefined : "" } as object)}>
                     <div className="ea-file-inner">
                       <a className="ea-file-shot" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={"Open " + p.host + " in a new tab"}>
-                        <img src={pic(p.img)} alt={p.name + " homepage"} width={1400} height={560} loading="lazy" draggable={false} />
+                        <img decoding="async" src={pic(p.img)} alt={p.name + " homepage"} width={1400} height={560} loading="lazy" draggable={false} />
                       </a>
                       <div className="ea-file-info">
                         <p>{p.d}</p>
@@ -1242,7 +1246,7 @@ export default function EaselShowcaseTemplate({
             </div>
           </article>
           <article className="ea-arch" data-rv>
-            <img src={pic("billing0")} alt="Billing Control homepage" width={575} height={650} style={{ objectPosition: "top" }} />
+            <img decoding="async" src={pic("billing0")} alt="Billing Control homepage" width={575} height={650} style={{ objectPosition: "top" }} />
             <div>
               <Svg d={ICON.spark} size={14} />
               <h3 className="ea-h3">
@@ -1632,6 +1636,9 @@ const CSS =
   "@media (max-width:1023px){.ea-links{display:none}.ea-market-grid{grid-template-columns:1fr}.ea-market-right{grid-column:1;margin-top:0}.ea-viewall{position:static;margin-bottom:16px}.ea-price-grid{grid-template-columns:1fr}.ea-foot-grid{grid-template-columns:1fr 1fr}.ea-copy{position:static;grid-column:1/-1}}" +
   "@media (max-width:767px){" +
   ".ea-nav{height:76px;margin-bottom:-76px;padding-top:16px}" +
+  ".ea-nav::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(244,243,238,.97)}" +
+  ".ea-hero{padding:0 24px}.ea-h1{font-size:clamp(30px,8.4vw,40px);line-height:1.06}.ea-hero .ea-script{font-size:clamp(30px,8.4vw,38px)}.ea-hero-foot{padding:0 28px}.ea-hero-foot p{text-wrap:balance;hyphens:none}" +
+  ".ea-w{filter:none;transition-property:opacity,transform}.ea-arc div{filter:none;transition-property:opacity,transform}" +
   ".ea-show{top:84px}.ea-show .ea-btns{margin-top:18px}.ea-wrapp{margin-top:14px}" +
   ".ea-t3{left:12%;top:calc(56% + var(--sdy,0px))}.ea-t4{left:66%;top:calc(62% + var(--sdy,0px))}.ea-updown{display:none}" +
   ".ea-t1{left:8%}.ea-t2{left:auto;right:8%}" +
