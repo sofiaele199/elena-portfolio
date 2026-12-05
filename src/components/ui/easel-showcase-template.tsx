@@ -264,6 +264,8 @@ const DOODLES = [
   "M6 6h12v12H6z M9 9h6v6H9z",
 ]
 
+const MENU = [["Home", "#top"], ["Work", "#work"], ["Process", "#process"], ["Toolkit", "#toolkit"], ["Merdulié", "#merdulie"], ["Results", "#results"], ["Projects", "#projects"], ["Things I've built", "#built"], ["Education", "#education"], ["Contact", "mail"]]
+
 const ICON = {
   logo: "M5 19c1-6 4-10 9-12M14 7c-1 3-1 6 1 8M14 7c3-1 5 0 6 2M14 7c-2-2-5-2-7 0M14 7c0-2 1-3 3-4",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-6 7-6s6 2 7 6",
@@ -445,6 +447,97 @@ export default function EaselShowcaseTemplate({
     const li = ol?.children[i] as HTMLElement | undefined
     if (ol && li && window.matchMedia("(max-width:767px)").matches) ol.scrollTo({ left: li.offsetLeft - ol.offsetLeft, behavior: "smooth" })
   }
+  const [menu, setMenu] = useState(false)
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false) }
+    const onDown = (e: PointerEvent) => { if (!navRef.current?.contains(e.target as Node)) setMenu(false) }
+    window.addEventListener("keydown", onKey)
+    window.addEventListener("pointerdown", onDown)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      window.removeEventListener("pointerdown", onDown)
+    }
+  }, [menu])
+
+  // toolkit rows: auto-drift, but they are real scrollers you can drag, swipe or trackpad through
+  useEffect(() => {
+    const rows = [bandA.current, bandB.current].filter(Boolean) as HTMLDivElement[]
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const st = rows.map((el, i) => ({ el, dir: i ? -1 : 1, pos: 0, hold: 0, hover: false, drag: null as null | { x: number; sl: number; id: number } }))
+    const half = (el: HTMLElement) => el.scrollWidth / 2
+    const wrap = (r: (typeof st)[0]) => {
+      const h = half(r.el)
+      if (h <= r.el.clientWidth) return
+      if (r.el.scrollLeft >= h) r.el.scrollLeft -= h
+      else if (r.el.scrollLeft <= 0) r.el.scrollLeft += h
+    }
+    const offs: (() => void)[] = []
+    st.forEach((r) => {
+      const el = r.el
+      r.pos = r.dir < 0 ? half(el) : 0
+      el.scrollLeft = r.pos
+      const pause = () => { r.hold = performance.now() + 2500 }
+      const onScroll = () => {
+        if (Math.abs(el.scrollLeft - r.pos) > 1.5) { pause(); wrap(r) }
+        r.pos = el.scrollLeft
+      }
+      const onEnter = () => { r.hover = true }
+      const onLeave = () => { r.hover = false }
+      const onDown = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return
+        r.drag = { x: e.clientX, sl: el.scrollLeft, id: e.pointerId }
+        el.classList.add("ea-grabbing")
+      }
+      const onMove = (e: PointerEvent) => {
+        if (!r.drag || e.pointerId !== r.drag.id) return
+        if (Math.abs(e.clientX - r.drag.x) > 3 && !el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId)
+        el.scrollLeft = r.drag.sl - (e.clientX - r.drag.x)
+        if (el.scrollLeft >= half(el) || el.scrollLeft <= 0) { wrap(r); r.drag.sl = el.scrollLeft + (e.clientX - r.drag.x) }
+        pause()
+      }
+      const onUp = () => { r.drag = null; el.classList.remove("ea-grabbing") }
+      el.addEventListener("scroll", onScroll, { passive: true })
+      el.addEventListener("pointerenter", onEnter)
+      el.addEventListener("pointerleave", onLeave)
+      el.addEventListener("pointerdown", onDown)
+      el.addEventListener("pointermove", onMove)
+      el.addEventListener("pointerup", onUp)
+      el.addEventListener("pointercancel", onUp)
+      el.addEventListener("touchstart", pause, { passive: true })
+      offs.push(() => {
+        el.removeEventListener("scroll", onScroll)
+        el.removeEventListener("pointerenter", onEnter)
+        el.removeEventListener("pointerleave", onLeave)
+        el.removeEventListener("pointerdown", onDown)
+        el.removeEventListener("pointermove", onMove)
+        el.removeEventListener("pointerup", onUp)
+        el.removeEventListener("pointercancel", onUp)
+        el.removeEventListener("touchstart", pause)
+      })
+    })
+    let raf = 0
+    let last = performance.now()
+    let seen = false
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting })
+    if (bands.current) io.observe(bands.current)
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 64) / 1000
+      last = now
+      if (seen && !reduce.matches) st.forEach((r) => {
+        if (r.hover || r.drag || now < r.hold) return
+        const h = half(r.el)
+        if (h <= r.el.clientWidth) return
+        r.pos += r.dir * (h / (r.dir < 0 ? 70 : 80)) * dt
+        if (r.pos >= h) r.pos -= h
+        if (r.pos <= 0) r.pos += h
+        r.el.scrollLeft = r.pos
+      })
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); io.disconnect(); offs.forEach((o) => o()) }
+  }, [])
   const [liked, setLiked] = useState(false)
   const dark = false
 
@@ -782,10 +875,23 @@ export default function EaselShowcaseTemplate({
           ))}
         </nav>
         <div className="ea-tools">
-          <a className="ea-round" href={mail} aria-label="Write to Elena">
-            <Svg d={ICON.user} size={15} />
-          </a>
+          <button type="button" className={"ea-round ea-burger" + (menu ? " ea-open" : "")} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="ea-menu" onClick={() => setMenu((m) => !m)}>
+            <i /><i /><i />
+          </button>
         </div>
+        <nav id="ea-menu" className={"ea-menu" + (menu ? " ea-open" : "")} aria-label="All sections">
+          <p className="ea-menu-k">Jump to</p>
+          <ol>
+            {MENU.map(([l, h], i) => (
+              <li key={h} style={{ ["--i" as string]: i } as CSSProperties}>
+                <a href={h === "mail" ? mail : h} onClick={() => setMenu(false)}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  {l}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </header>
 
       {/* ---------- stage 1: hero → showcase ---------- */}
@@ -984,9 +1090,9 @@ export default function EaselShowcaseTemplate({
 
       {/* ---------- avatar bands ---------- */}
       <section ref={bands} id="toolkit" className="ea-bands" aria-label="Toolkit">
-        <div ref={bandA} className="ea-band ea-band-a" aria-hidden="true">
+        <div ref={bandA} className="ea-band ea-band-a" role="region" aria-label="Commerce and marketing tools" tabIndex={0}>
           {[...AV_TOP, ...AV_TOP].map((k, n) => { const i = n % AV_TOP.length; return (
-            <span key={n} data-dup={n >= AV_TOP.length || undefined} className={"ea-av ea-tool ea-tool" + (i % 4)} style={{ ["--y" as string]: ((i * 37) % 5) * 12 - 24 + "px" } as CSSProperties}>
+            <span key={n} data-dup={n >= AV_TOP.length || undefined} aria-hidden={n >= AV_TOP.length || undefined} className={"ea-av ea-tool ea-tool" + (i % 4)} style={{ ["--y" as string]: ((i * 37) % 5) * 12 - 24 + "px" } as CSSProperties}>
               {k}
             </span>
           )})}
@@ -1002,9 +1108,9 @@ export default function EaselShowcaseTemplate({
             <Words parts={["I use AI-assisted development to ship custom features fast, then verify every change before it goes live."]} at={7} />
           </p>
         </div>
-        <div ref={bandB} className="ea-band ea-band-b" aria-hidden="true">
+        <div ref={bandB} className="ea-band ea-band-b" role="region" aria-label="Development tools" tabIndex={0}>
           {[...AV_BOT, ...AV_BOT].map((k, n) => { const i = n % AV_BOT.length; return (
-            <span key={n} data-dup={n >= AV_BOT.length || undefined} className={"ea-av ea-tool ea-tool" + ((i + 2) % 4)} style={{ ["--y" as string]: ((i * 53) % 5) * 12 - 24 + "px" } as CSSProperties}>
+            <span key={n} data-dup={n >= AV_BOT.length || undefined} aria-hidden={n >= AV_BOT.length || undefined} className={"ea-av ea-tool ea-tool" + ((i + 2) % 4)} style={{ ["--y" as string]: ((i * 53) % 5) * 12 - 24 + "px" } as CSSProperties}>
               {k}
             </span>
           )})}
@@ -1464,6 +1570,17 @@ const CSS =
   ".ea-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px var(--bg)}" +
   ".ea-tools{display:flex;gap:8px;margin-left:clamp(12px,3vw,48px)}" +
   ".ea-round{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#48372F;color:#F4F3EE;box-shadow:0 1px 0 var(--line);transition:transform .3s " + EASE + "}" +
+  ".ea-burger{border:0;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:0}" +
+  ".ea-burger i{display:block;width:14px;height:1.5px;border-radius:2px;background:currentColor;transition:transform .35s " + EASE + ",opacity .2s ease}" +
+  ".ea-burger.ea-open i:nth-child(1){transform:translateY(4.5px) rotate(45deg)}.ea-burger.ea-open i:nth-child(2){opacity:0}.ea-burger.ea-open i:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}" +
+  ".ea-menu{position:absolute;top:calc(100% - 4px);right:clamp(20px,5.6vw,80px);width:min(300px,calc(100vw - 40px));max-height:calc(100svh - 130px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 10px 10px;box-shadow:0 24px 60px -24px rgba(72,55,47,.35);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:100% 0;transition:opacity .25s ease,transform .35s " + EASE + ",visibility 0s .35s}" +
+  ".ea-menu.ea-open{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .35s " + EASE + ",visibility 0s}" +
+  ".ea-menu-k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--mute);padding:0 12px 8px}" +
+  ".ea-menu ol{list-style:none;margin:0;padding:0}" +
+  ".ea-menu li{opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .4s " + EASE + "}.ea-menu.ea-open li{opacity:1;transform:none;transition-delay:calc(var(--i) * 25ms)}" +
+  ".ea-menu a{display:flex;align-items:baseline;gap:14px;padding:10px 12px;border-radius:10px;font-size:17px;color:var(--ink);transition:background .2s ease}" +
+  ".ea-menu a span{font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}" +
+  ".ea-menu a:hover,.ea-menu a:focus-visible{background:#F1ECE4;outline:none}" +
   // shared type
   ".ea-h1{font-size:clamp(40px,5.7vw,84px);line-height:1.02;letter-spacing:-.015em;font-weight:300;text-align:center}" +
   ".ea-h2{font-size:clamp(34px,4.6vw,66px);line-height:1.08;letter-spacing:-.01em;font-weight:300}" +
@@ -1582,7 +1699,7 @@ const CSS =
   ".ea-doodle:nth-child(6){left:4%;top:76%}.ea-doodle:nth-child(7){left:22%;top:78%}.ea-doodle:nth-child(8){left:44%;top:80%}.ea-doodle:nth-child(9){left:66%;top:6%}" +
   // bands
   ".ea-bands{position:relative;padding:clamp(40px,6vh,64px) 0;overflow:hidden}" +
-  ".ea-band{display:flex;width:max-content;will-change:transform;animation:ea-drift 80s linear infinite}.ea-band-b{animation-duration:70s;animation-direction:reverse}.ea-band>*{margin-right:clamp(14px,2.2vw,32px)}.ea-bands:hover .ea-band{animation-play-state:paused}@keyframes ea-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}" +
+  ".ea-band{display:flex;overflow-x:auto;overflow-y:hidden;padding:30px 0;margin:-30px 0;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior-x:contain;outline:none}.ea-band::-webkit-scrollbar{display:none}.ea-band.ea-grabbing{cursor:grabbing;user-select:none}.ea-band:focus-visible{box-shadow:inset 0 0 0 2px var(--purple)}.ea-band>*{margin-right:clamp(14px,2.2vw,32px)}" +
   ".ea-av{width:clamp(56px,6.1vw,88px);height:clamp(56px,6.1vw,88px);border-radius:14px;overflow:hidden;flex:none;transform:translate3d(0,var(--y),0);box-shadow:0 10px 24px -14px rgba(72,55,47,.24)}" +
   ".ea-av img{width:100%;height:100%;object-fit:cover}" +
   ".ea-bands-mid{display:flex;flex-direction:column;align-items:center;gap:14px;padding:clamp(36px,5vh,56px) 20px}" +
@@ -1797,7 +1914,7 @@ const CSS =
   // reduced motion: no time-based motion; scroll-linked stages follow the scrollbar only
   "@media (prefers-reduced-motion:reduce){" +
   ".ea-hot::after{animation:none}.ea-dev-page,.ea-dev-page.ea-on{transform:none}" +
-  ".ea-band{animation:none;flex-wrap:wrap;justify-content:center;width:auto;padding:0 20px}.ea-band [data-dup]{display:none}" +
+  ".ea-band [data-dup]{display:none}" +
   ".ea-w,.ea-late,.ea-fade,.ea-tag,.ea-doodle,.ea-bcard,.ea-banner,.ea-banner img,.ea-arc div,.ea-plan,.ea-meet,.ea-arch,.ea-market-right,.ea-plans,.ea-rail-track,.ea-progress i{transition:none!important}" +
   ".ea-w{opacity:1;filter:none;transform:none}" +
   ".ea-late,.ea-fade,.ea-bcard,.ea-banner,.ea-meet,.ea-arch,.ea-market-right,.ea-plans,.ea-arc div{opacity:1;filter:none;transform:none}" +
