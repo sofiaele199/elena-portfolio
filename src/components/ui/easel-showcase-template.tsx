@@ -223,6 +223,26 @@ const PROJECTS: Project[] = [
     spec: [["Built with", "Custom code, Vercel"], ["Languages", "Spanish and English"], ["Features", "Animated stats, service guide, WhatsApp contact, cookie consent"]] },
 ]
 const SLIDE_URLS = ["https://merdulie.com/", "https://www.billingcontrolpr.com/", "https://accpuertorico.org/", "https://www.mekaconsultingllc.com/", "https://www.asterlanedigital.com/"]
+// things built for fun: a playable phone. Hotspots are % boxes on the 1170 × 2532 screenshots
+type Hot = [number, number, number, number, number, string]
+const TABS: Hot[] = [[0, 92.5, 25, 7.5, 1, "Budget"], [25, 92.5, 25, 7.5, 2, "Tasks"], [50, 92.5, 25, 7.5, 3, "To buy"], [75, 92.5, 25, 7.5, 4, "Guests"], [4, 2.5, 13, 6, 0, "Back to projects"], [69, 2.5, 13, 6, 5, "Share project"]]
+const PLOT = {
+  name: "Plot",
+  url: "https://plotwellevents.vercel.app/",
+  host: "plotwellevents.vercel.app",
+  blurb: "An event planner I built for myself that keeps each event's budget, tasks, shopping list and guest list in one shared app that works offline.",
+  stack: "Supabase",
+  screens: [
+    { k: "plot-projects", t: "Every event at a glance", d: "What's left in each budget, open tasks and RSVPs due this week, on one home screen.", hot: [[82, 2.5, 14, 6, 6, "Notifications"], [4, 73, 92, 18.5, 1, "Open Spring Pop-Up"]] as Hot[] },
+    { k: "plot-budget", t: "A budget that tells the truth", d: "Spent versus committed, deposits and due dates, even vendors billed in euros at the day's rate.", hot: TABS },
+    { k: "plot-tasks", t: "Tasks with a deadline", d: "Overdue, this week and later. Assign anyone on the project and switch between list and board.", hot: TABS },
+    { k: "plot-tobuy", t: "A shopping list that does the math", d: "Check items off as you buy them and the prices land in the budget on their own.", hot: TABS },
+    { k: "plot-guests", t: "Guests and RSVPs", d: "Confirmed, pending, maybe or declined, with plus-ones and groups you can search.", hot: TABS },
+    { k: "plot-sharing", t: "Share it, on your terms", d: "Invite a partner to edit or a florist to view, and choose who gets to see the money.", hot: TABS },
+    { k: "plot-reminders", t: "Gentle nudges", d: "Reminders for overdue tasks, guests who haven't replied and payments coming up.", hot: [[82, 55.5, 14, 6, 0, "Close notifications"], [0, 0, 100, 52, 0, "Close notifications"]] as Hot[] },
+  ],
+}
+
 const CLIENTS = ["Merdulié", "Billing Control", "ACC Puerto Rico", "MEKA Consulting", "Asterlane Digital", "Ingenio Billing", "Mer de Lumière"]
 const NAV = [["Work", "#work"], ["Projects", "#projects"], ["Merdulié", "#merdulie"], ["Process", "#process"], ["Contact", "mail"], ["Toolkit", "#toolkit"], ["Education", "#education"]]
 
@@ -392,6 +412,39 @@ export default function EaselShowcaseTemplate({
     return () => window.removeEventListener("resize", railSync)
   }, [])
   const [file, setFile] = useState(0)
+  const [scr, setScr] = useState(0)
+  const [tapped, setTapped] = useState(false)
+  const builtSteps = useRef(null as HTMLOListElement | null)
+  useEffect(() => {
+    const ol = builtSteps.current
+    if (!ol) return
+    const mob = window.matchMedia("(max-width:767px)")
+    const io = new IntersectionObserver(
+      (es) => {
+        if (mob.matches) return
+        for (const e of es) if (e.isIntersecting) setScr(Number((e.target as HTMLElement).dataset.i))
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    )
+    ol.querySelectorAll("li").forEach((li) => io.observe(li))
+    const onSwipe = () => {
+      if (!mob.matches) return
+      const li = ol.querySelector("li")
+      if (li) setScr(clamp(Math.round(ol.scrollLeft / (li.offsetWidth + 12)), 0, PLOT.screens.length - 1))
+    }
+    ol.addEventListener("scroll", onSwipe, { passive: true })
+    return () => {
+      io.disconnect()
+      ol.removeEventListener("scroll", onSwipe)
+    }
+  }, [])
+  const goScr = (i: number) => {
+    setScr(i)
+    setTapped(true)
+    const ol = builtSteps.current
+    const li = ol?.children[i] as HTMLElement | undefined
+    if (ol && li && window.matchMedia("(max-width:767px)").matches) ol.scrollTo({ left: li.offsetLeft - ol.offsetLeft, behavior: "smooth" })
+  }
   const [liked, setLiked] = useState(false)
   const dark = false
 
@@ -1176,6 +1229,67 @@ export default function EaselShowcaseTemplate({
         </div>
       </section>
 
+      {/* ---------- things I've built: a phone you can actually tap ---------- */}
+      <section id="built" className="ea-sec ea-built ea-rule" aria-label="Things I've built">
+        <div className="ea-wrap">
+          <div data-rv className="ea-files-head">
+            <div>
+              <p className="ea-eyebrow">
+                <Words parts={["AFTER", ["HOURS", "ea-bluew"]]} />
+              </p>
+              <h2 className="ea-h2">
+                <Words parts={["Things", "\n", "I've built."]} at={2} />
+              </h2>
+            </div>
+            <p className="ea-small">
+              <Words parts={["Apps and sites I make for fun. Tap the phone, it works."]} at={4} />
+            </p>
+          </div>
+          <div className="ea-built-grid">
+            <div className="ea-built-copy">
+              <div className="ea-built-intro" data-rv>
+                <h3>
+                  {PLOT.name} <span>App</span>
+                </h3>
+                <p>{PLOT.blurb}</p>
+                <p className="ea-built-meta">Built with {PLOT.stack}</p>
+                <a className="ea-btn" href={PLOT.url} target="_blank" rel="noopener noreferrer">
+                  Open {PLOT.name} <Svg d={ICON.out} size={12} stroke={2} />
+                </a>
+              </div>
+              <ol ref={builtSteps} className="ea-built-steps">
+                {PLOT.screens.map((c, i) => (
+                  <li key={c.k} data-i={i} className={scr === i ? "ea-on" : ""}>
+                    <button type="button" onClick={() => goScr(i)} aria-pressed={scr === i}>
+                      <span className="ea-built-no">{String(i + 1).padStart(2, "0")}</span>
+                      <strong>{c.t}</strong>
+                      <span>{c.d}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="ea-built-stick">
+              <div className={"ea-dev" + (tapped ? " ea-tapped" : "")}>
+                <div className="ea-dev-scr">
+                  {PLOT.screens.map((c, i) => (
+                    <div key={c.k} className={"ea-dev-page" + (scr === i ? " ea-on" : "")} aria-hidden={scr !== i}>
+                      <img decoding="async" src={pic(c.k)} alt={PLOT.name + ": " + c.t} width={600} height={1299} loading="lazy" draggable={false} />
+                      {c.hot.map(([x, y, w, h, to, label], n) => (
+                        <button key={n} type="button" className="ea-hot" tabIndex={scr === i ? 0 : -1} aria-label={label} style={{ left: x + "%", top: y + "%", width: w + "%", height: h + "%" }} onClick={() => goScr(to)} />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="ea-built-hint" aria-hidden="true">
+                <i /> Tap the tabs, the bell or a project
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ---------- membership ---------- */}
       <section id="education" className="ea-sec ea-price ea-rule" aria-label="Education">
         <div className="ea-wrap ea-price-grid">
@@ -1287,6 +1401,7 @@ export default function EaselShowcaseTemplate({
             </li>
             <li><a href="#process">Process</a></li>
             <li><a href="#results">Results</a></li>
+            <li><a href="#built">Things I've built</a></li>
           </ul>
           <ul>
             <li><a href="#toolkit">Toolkit</a></li>
@@ -1520,6 +1635,27 @@ const CSS =
   ".ea-progress i{position:absolute;left:0;top:0;height:2px;width:calc(var(--vis,1) * 100%);background:var(--ink);transform:translate3d(calc(var(--sp,0) * (1 / var(--vis,1) - 1) * 100%),0,0);transition:transform .15s linear}" + EASE + "}" +
   ".ea-visit{margin-top:22px;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:background .35s " + EASE + ",color .35s " + EASE + "}.ea-visit:hover{background:var(--ink);color:var(--bg)}" +
   "a.ea-watch{pointer-events:auto;cursor:pointer;transition:transform .35s " + EASE + "}a.ea-watch:hover{transform:translate3d(0,-2px,0)}" +
+  ".ea-built{padding:clamp(56px,7vh,80px) 0 clamp(24px,4vh,48px)}" +
+  ".ea-built-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}" +
+  ".ea-built-intro{max-width:440px;padding-bottom:8vh}.ea-built-intro h3{font-size:clamp(28px,3vw,40px);font-weight:300;line-height:1.1;margin-bottom:14px}.ea-built-intro h3 span{font-size:11px;letter-spacing:.14em;font-weight:600;text-transform:uppercase;color:var(--red);vertical-align:middle;margin-left:8px;padding:5px 9px;border:1px solid var(--line);border-radius:999px}" +
+  ".ea-built-intro p{font-size:15px;line-height:1.6;color:var(--mute);margin-bottom:12px}.ea-built-intro .ea-built-meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink);margin-bottom:24px}.ea-built-intro .ea-btn svg{margin-left:8px}" +
+  ".ea-built-steps{list-style:none;margin:0;padding:0 0 20svh}.ea-built-steps li{min-height:62svh;display:flex;align-items:center}" +
+  ".ea-built-steps button{display:grid;grid-template-columns:40px 1fr;gap:6px 14px;text-align:left;max-width:420px;padding:18px 0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.32;transition:opacity .45s " + EASE + "}" +
+  ".ea-built-steps li.ea-on button,.ea-built-steps button:hover{opacity:1}" +
+  ".ea-built-no{grid-row:span 2;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--red);padding-top:6px}" +
+  ".ea-built-steps strong{font-size:clamp(20px,2vw,28px);font-weight:400;line-height:1.2}.ea-built-steps button>span:last-child{font-size:14px;line-height:1.6;color:var(--mute)}" +
+  ".ea-built-stick{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:96px 0 24px}" +
+  ".ea-dev{--pw:min(300px,calc((100svh - 190px) * .45));width:var(--pw);padding:9px;border-radius:calc(var(--pw) * .15);background:var(--ink);box-shadow:0 30px 60px -24px rgba(72,55,47,.45),inset 0 0 0 1px rgba(255,255,255,.08)}" +
+  ".ea-dev-scr{position:relative;aspect-ratio:600/1299;border-radius:calc(var(--pw) * .125);overflow:hidden;background:#FBFAF6}" +
+  ".ea-dev-page{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.03);transition:opacity .45s " + EASE + ",transform .55s " + EASE + ",visibility 0s .45s}" +
+  ".ea-dev-page.ea-on{opacity:1;visibility:visible;transform:none;transition:opacity .45s " + EASE + ",transform .55s " + EASE + ",visibility 0s}" +
+  ".ea-dev-page img{width:100%;height:100%;display:block;object-fit:cover}" +
+  ".ea-hot{position:absolute;background:none;border:0;padding:0;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}" +
+  ".ea-hot:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}" +
+  ".ea-hot::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--purple);opacity:.9;animation:eaPing 1.8s ease-out infinite}" +
+  ".ea-tapped .ea-hot::after{display:none}" +
+  "@keyframes eaPing{0%{transform:scale(.6);opacity:.9}70%{transform:scale(2.6);opacity:0}100%{opacity:0}}" +
+  ".ea-built-hint{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mute)}.ea-built-hint i{width:8px;height:8px;border-radius:50%;background:var(--purple)}" +
   ".ea-files{padding:clamp(56px,7vh,80px) 0 clamp(48px,6vh,72px)}" +
   ".ea-files-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(40px,5vh,56px)}.ea-files-head .ea-small{max-width:280px}" +
   ".ea-cabinet{position:relative;display:flex;flex-direction:column}" +
@@ -1635,6 +1771,9 @@ const CSS =
   // tablet / phone
   "@media (max-width:1023px){.ea-links{display:none}.ea-market-grid{grid-template-columns:1fr}.ea-market-right{grid-column:1;margin-top:0}.ea-viewall{position:static;margin-bottom:16px}.ea-price-grid{grid-template-columns:1fr}.ea-foot-grid{grid-template-columns:1fr 1fr}.ea-copy{position:static;grid-column:1/-1}}" +
   "@media (max-width:767px){" +
+  ".ea-built-grid{grid-template-columns:1fr;gap:28px}.ea-built-copy{display:contents}.ea-built-intro{order:1;padding-bottom:0}.ea-built-stick{order:2;position:static;height:auto;padding:0}.ea-dev{--pw:min(250px,64vw)}" +
+  ".ea-built-steps{order:3;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px;scrollbar-width:none}.ea-built-steps::-webkit-scrollbar{display:none}" +
+  ".ea-built-steps li{min-height:0;flex:0 0 82%;scroll-snap-align:start}.ea-built-steps button{opacity:1;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);height:100%;align-content:start}.ea-built-steps li.ea-on button{border-color:var(--ink)}" +
   ".ea-nav{height:76px;margin-bottom:-76px;padding-top:16px}" +
   ".ea-nav::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(244,243,238,.97)}" +
   ".ea-hero{padding:0 24px}.ea-h1{font-size:clamp(30px,8.4vw,40px);line-height:1.06}.ea-hero .ea-script{font-size:clamp(30px,8.4vw,38px)}.ea-hero-foot{padding:0 28px}.ea-hero-foot p{text-wrap:balance;hyphens:none}" +
@@ -1657,6 +1796,7 @@ const CSS =
   "}" +
   // reduced motion: no time-based motion; scroll-linked stages follow the scrollbar only
   "@media (prefers-reduced-motion:reduce){" +
+  ".ea-hot::after{animation:none}.ea-dev-page,.ea-dev-page.ea-on{transform:none}" +
   ".ea-band{animation:none;flex-wrap:wrap;justify-content:center;width:auto;padding:0 20px}.ea-band [data-dup]{display:none}" +
   ".ea-w,.ea-late,.ea-fade,.ea-tag,.ea-doodle,.ea-bcard,.ea-banner,.ea-banner img,.ea-arc div,.ea-plan,.ea-meet,.ea-arch,.ea-market-right,.ea-plans,.ea-rail-track,.ea-progress i{transition:none!important}" +
   ".ea-w{opacity:1;filter:none;transform:none}" +

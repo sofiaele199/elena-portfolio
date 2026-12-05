@@ -21,5 +21,12 @@
   "meka": "/img/meka.webp",
   "asterlane": "/img/asterlane.webp",
   "studio": "/img/studio.webp",
-  "ingenio": "/img/ingenio.webp"
+  "ingenio": "/img/ingenio.webp",
+  "plot-projects": "/img/plot-projects.webp",
+  "plot-budget": "/img/plot-budget.webp",
+  "plot-tasks": "/img/plot-tasks.webp",
+  "plot-tobuy": "/img/plot-tobuy.webp",
+  "plot-guests": "/img/plot-guests.webp",
+  "plot-sharing": "/img/plot-sharing.webp",
+  "plot-reminders": "/img/plot-reminders.webp"
 }
