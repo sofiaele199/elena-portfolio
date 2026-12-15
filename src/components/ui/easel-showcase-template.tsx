@@ -190,14 +190,14 @@ const DECK2_IMG = ["merdulie1", "", "billing1", "acc1", "meka1", "asterlane2", "
 const AV_TOP = ["Shopify", "Shopify POS", "Klaviyo", "GA4", "Google Ads", "Merchant Center", "Meta Ads", "ShopMy", "Make", "Telegram bots", "Adobe Creative Cloud", "Canva", "Higgsfield"]
 const AV_BOT = ["HTML", "CSS", "JavaScript", "WordPress", "GitHub", "Vercel", "Supabase", "Resend", "Claude Code", "Codex", "ChatGPT", "Fal"]
 const WALL = ["merdulie1", "acc2", "billing2", "meka1", "asterlane2", "merdulie2", "billing0", "", "acc0", "meka2", "asterlane1", "billing1", "merdulie0", "meka0", "acc1"]
-type Result = { n: string; t: string; d: string; c: string }
+type Result = { t: string; c: string }
 const ARCHIVE: Result[] = [
-  { n: "UX", t: "Storefront UX", d: "Navigation, product pages and checkout paths shaped around how shoppers actually browse.", c: "#6D6943" },
-  { n: "Code", t: "Custom code", d: "A size predictor, a home-screen web app and custom theme sections built into Shopify.", c: "#48372F" },
-  { n: "SEO", t: "Technical SEO", d: "Site speed, metadata and structured data across the whole catalog.", c: "#6D6943" },
-  { n: "Google", t: "Google Merchant Center and Ads", d: "Product feeds, free Shopping listings, and Search and Shopping campaigns.", c: "#48372F" },
-  { n: "Flows", t: "Lifecycle email", d: "Klaviyo campaigns, a welcome flow, and abandoned-checkout and post-purchase automations.", c: "#6D6943" },
-  { n: "Live", t: "Automation", d: "Make and Telegram workflows that report store, Google and Meta activity in real time.", c: "#48372F" },
+  { t: "UX design", c: "#6D6943" },
+  { t: "Custom code", c: "#48372F" },
+  { t: "SEO", c: "#C8A1B1" },
+  { t: "Google", c: "#6D6943" },
+  { t: "Lifecycle email", c: "#48372F" },
+  { t: "Automation", c: "#C8A1B1" },
 ]
 const SLIDES = ["merdulie-desktop", "billingcontrol", "acc", "meka", "asterlane"]
 const SLIDE_NAMES = ["Merdulié · Luxury fashion e-commerce", "Billing Control · Medical billing, San Juan", "ACC Puerto Rico · American College of Cardiology", "MEKA Consulting · Strategic consulting", "Asterlane Digital · My web and social studio"]
@@ -1184,7 +1184,7 @@ export default function EaselShowcaseTemplate({
       </section>
 
       {/* ---------- archive carousel ---------- */}
-      <section id="results" className="ea-sec ea-market ea-rule" aria-label="What I do for Merdulié">
+      <section id="results" className={"ea-sec ea-market ea-rule" + (arc.vis >= 0.995 ? " ea-fits" : "")} aria-label="What I do for Merdulié">
         <div className="ea-wrap">
           <div className="ea-market-grid">
             <div data-rv className="ea-market-head">
@@ -1214,11 +1214,9 @@ export default function EaselShowcaseTemplate({
                 <div className="ea-rail-track">
                   {ARCHIVE.map((a, i) => (
                     <figure key={a.t} className="ea-arc" style={{ ["--i" as string]: i } as CSSProperties}>
-                      <div className="ea-res" style={{ background: a.c }}>
-                        <b>{a.n}</b>
-                        <p>{a.d}</p>
+                      <div className="ea-res" style={{ background: a.c, color: a.c === "#C8A1B1" ? "#48372F" : "#F4F3EE" }}>
+                        <b>{a.t}</b>
                       </div>
-                      <figcaption>{a.t}</figcaption>
                     </figure>
                   ))}
                 </div>
@@ -1538,9 +1536,9 @@ const CSS =
   ".ea-mono-xl{position:absolute;left:26px;top:20px;width:auto;height:auto;background:none;color:rgba(255,255,255,.22);font-size:clamp(110px,14vw,200px);line-height:1;letter-spacing:-.06em;border-radius:0}" +
   ".ea-tool{width:auto!important;height:clamp(44px,4.6vw,60px)!important;padding:0 clamp(16px,1.8vw,26px);display:inline-flex;align-items:center;font-size:clamp(14px,1.3vw,18px);font-weight:500;white-space:nowrap;background:var(--card);color:var(--ink);border-radius:999px!important}" +
   ".ea-tool1{background:#6D6943;color:#fff}.ea-tool2{background:#C8A1B1;color:#48372F}.ea-tool3{background:#48372F;color:#fff}" +
-  ".ea-res{display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff}" +
-  ".ea-res b{font-size:clamp(34px,3.4vw,50px);line-height:1;font-weight:600;letter-spacing:-.04em}" +
-  ".ea-res p{font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.82)}" +
+  ".ea-market .ea-rail-track{--cw:clamp(112px,10.5vw,150px)}.ea-fits .ea-arc-arrows,.ea-fits .ea-progress{visibility:hidden}.ea-fits .ea-rail{cursor:default}" +
+  ".ea-arc .ea-res{display:grid;place-items:center;border-radius:50%;padding:14px;text-align:center}" +
+  ".ea-res b{font-size:clamp(14px,1.25vw,17px);line-height:1.15;font-weight:500;letter-spacing:-.01em}" +
   ".ea-phone-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}.ea-phone-list li{font-size:clamp(14px,1.25vw,17px);font-weight:500;letter-spacing:-.01em;color:#F4F3EE}.ea-phone-list li:nth-child(even){color:#C8A1B1}" +
   ".ea-phone small{max-width:200px;line-height:1.5}" +
   ".ea-watch{pointer-events:none;white-space:nowrap;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis}" +
