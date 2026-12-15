@@ -192,20 +192,20 @@ const AV_BOT = ["HTML", "CSS", "JavaScript", "WordPress", "GitHub", "Vercel", "S
 const WALL = ["merdulie1", "acc2", "billing2", "meka1", "asterlane2", "merdulie2", "billing0", "", "acc0", "meka2", "asterlane1", "billing1", "merdulie0", "meka0", "acc1"]
 type Result = { n: string; t: string; d: string; c: string }
 const ARCHIVE: Result[] = [
-  { n: "+56%", t: "Organic search", d: "Two months after the September 2026 SEO rollout, versus the two months before.", c: "#6D6943" },
-  { n: "60%+", t: "Orders touched by Google", d: "Organic Google visits appear in the journey of most online orders.", c: "#48372F" },
-  { n: "+118%", t: "Holiday sales", d: "November 1 to 24, year over year. Conversion nearly tripled versus October.", c: "#6D6943" },
-  { n: "3×", t: "Free Shopping listings", d: "Merchant Center setup and feed work tripled traffic, year over year.", c: "#48372F" },
+  { n: "UX", t: "Storefront UX", d: "Navigation, product pages and checkout paths shaped around how shoppers actually browse.", c: "#6D6943" },
+  { n: "Code", t: "Custom code", d: "A size predictor, a home-screen web app and custom theme sections built into Shopify.", c: "#48372F" },
+  { n: "SEO", t: "Technical SEO", d: "Site speed, metadata and structured data across the whole catalog.", c: "#6D6943" },
+  { n: "Google", t: "Google Merchant Center and Ads", d: "Product feeds, free Shopping listings, and Search and Shopping campaigns.", c: "#48372F" },
   { n: "Flows", t: "Lifecycle email", d: "Klaviyo campaigns, a welcome flow, and abandoned-checkout and post-purchase automations.", c: "#6D6943" },
-  { n: "Live", t: "Automation", d: "Make and Telegram workflows reporting Shopify, Google and Meta results in real time.", c: "#48372F" },
+  { n: "Live", t: "Automation", d: "Make and Telegram workflows that report store, Google and Meta activity in real time.", c: "#48372F" },
 ]
 const SLIDES = ["merdulie-desktop", "billingcontrol", "acc", "meka", "asterlane"]
 const SLIDE_NAMES = ["Merdulié · Luxury fashion e-commerce", "Billing Control · Medical billing, San Juan", "ACC Puerto Rico · American College of Cardiology", "MEKA Consulting · Strategic consulting", "Asterlane Digital · My web and social studio"]
 type Project = { id: string; name: string; kind: string; img: string; host: string; url: string; d: string; spec: [string, string][]; bg: string; fg: string; study?: string }
 const PROJECTS: Project[] = [
   { id: "merdulie", name: "Merdulié", kind: "Luxury fashion e-commerce", img: "merdulie-desktop", host: "merdulie.com", url: "https://merdulie.com/", bg: "#FBFAF6", fg: "#48372F", study: "#merdulie",
-    d: "A Shopify storefront for 25 luxury designers, rebuilt end to end, with a custom size predictor and a home-screen web app. I also run its SEO, email, paid media and automation.",
-    spec: [["Platform", "Shopify, custom theme code"], ["Role", "Head of Digital Commerce"], ["Results", "+56% organic search, +118% holiday sales"]] },
+    d: "A luxury fashion storefront on Shopify, redesigned and rebuilt end to end, with a custom size predictor and a home-screen web app. I also handle its SEO, lifecycle email, Google and automation.",
+    spec: [["Platform", "Shopify, custom theme code"], ["Role", "Head of Digital Commerce"], ["Scope", "UX, custom code, SEO, email, Google, automation"]] },
   { id: "billing", name: "Billing Control", kind: "Medical billing firm, San Juan", img: "billingcontrol", host: "billingcontrolpr.com", url: "https://www.billingcontrolpr.com/", bg: "#6D6943", fg: "#F4F3EE",
     d: "A bilingual site that explains a complex service simply. Its centerpiece is an interactive viewer that walks practices through the firm's 11-step billing cycle.",
     spec: [["Built with", "Custom code, Vercel"], ["Languages", "Spanish and English"], ["Features", "Process viewer, routed inquiry form"]] },
@@ -264,7 +264,7 @@ const DOODLES = [
   "M6 6h12v12H6z M9 9h6v6H9z",
 ]
 
-const MENU = [["Home", "#top"], ["Work", "#work"], ["Process", "#process"], ["Toolkit", "#toolkit"], ["Merdulié", "#merdulie"], ["Results", "#results"], ["Projects", "#projects"], ["Things I've built", "#built"], ["Education", "#education"], ["Contact", "mail"]]
+const MENU = [["Home", "#top"], ["Work", "#work"], ["Process", "#process"], ["Toolkit", "#toolkit"], ["Merdulié", "#merdulie"], ["Behind the store", "#results"], ["Projects", "#projects"], ["Things I've built", "#built"], ["Education", "#education"], ["Contact", "mail"]]
 
 const ICON = {
   logo: "M5 19c1-6 4-10 9-12M14 7c-1 3-1 6 1 8M14 7c3-1 5 0 6 2M14 7c-2-2-5-2-7 0M14 7c0-2 1-3 3-4",
@@ -919,7 +919,7 @@ export default function EaselShowcaseTemplate({
             </div>
           </div>
           <span className="ea-tag ea-t1 ea-blue">E-commerce</span>
-          <span className="ea-tag ea-t2 ea-mint">+118% holiday sales</span>
+          <span className="ea-tag ea-t2 ea-mint">SEO and Google</span>
 
           <div ref={showText} className="ea-show">
             <p className="ea-eyebrow">
@@ -936,7 +936,7 @@ export default function EaselShowcaseTemplate({
                 Start a project
               </a>
               <a className="ea-ghost" href="#merdulie">
-                See the results
+                See the case study
               </a>
             </div>
           </div>
@@ -1125,7 +1125,7 @@ export default function EaselShowcaseTemplate({
               <Words parts={["FEATURED", ["CASE STUDY", "ea-bluew"]]} />
             </p>
             <h2 className="ea-h2 ea-center">
-              <Words parts={["Merdulié,", "\n", "rebuilt and grown."]} at={3} />
+              <Words parts={["Merdulié,", "\n", "designed and built."]} at={3} />
             </h2>
             <a className="ea-visit" href="https://merdulie.com/" target="_blank" rel="noopener noreferrer">
               Visit merdulie.com <Svg d={ICON.out} size={12} stroke={2} />
@@ -1141,18 +1141,18 @@ export default function EaselShowcaseTemplate({
                   <img decoding="async" src={pic("merdulie1")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
                   <img decoding="async" src={pic("merdulie2")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
                   <img decoding="async" src={pic("merdulie0")} alt="" width={150} height={150} style={{ objectPosition: "top" }} />
-                  <span className="ea-tag ea-blue ea-t9">25 designers</span>
+                  <span className="ea-tag ea-blue ea-t9">Shopify</span>
                 </div>
                 <h3 className="ea-h4">A full rebuild on Shopify</h3>
-                <p className="ea-small">Redesign and rebuild of a luxury fashion platform for 25 designers, with integrations, merchandising and launch QA.</p>
+                <p className="ea-small">Redesign and rebuild of a luxury fashion storefront, with integrations, merchandising and launch QA.</p>
                 <span className="ea-chipbtn">Storefront</span>
               </article>
               <article className="ea-bcard ea-img" data-rv>
                 <div className="ea-photo">
                   <img decoding="async" src={pic("merdulie-desktop")} alt="Merdulié homepage on desktop" width={550} height={300} style={{ objectPosition: "top" }} />
                 </div>
-                <h3 className="ea-h4">Google: +56% organic search</h3>
-                <p className="ea-small">Technical SEO, site speed and metadata across the catalog, plus Merchant Center and Search and Shopping campaigns. Google is now the store's strongest digital channel.</p>
+                <h3 className="ea-h4">SEO and Google</h3>
+                <p className="ea-small">Technical SEO, site speed and metadata across the catalog, plus Merchant Center feeds and Search and Shopping campaigns.</p>
                 <span className="ea-chipbtn">SEO and Google Ads</span>
               </article>
             </div>
@@ -1170,11 +1170,12 @@ export default function EaselShowcaseTemplate({
                   <Svg d={ICON.pen} size={13} />
                 </span>
                 <div className="ea-phone">
-                  <small>Holiday 2026</small>
-                  <em>Online sales</em>
-                  <b className="ea-phone-big">+118%</b>
-                  <em>year over year</em>
-                  <small>November 1 to 24, with the holiday program and the Mer de Lumière candle launch</small>
+                  <small>What I handle</small>
+                  <ul className="ea-phone-list">
+                    {["UX and design", "Custom code", "SEO", "Lifecycle email", "Automation", "Google"].map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
                 </div>
               </article>
             </div>
@@ -1183,18 +1184,18 @@ export default function EaselShowcaseTemplate({
       </section>
 
       {/* ---------- archive carousel ---------- */}
-      <section id="results" className="ea-sec ea-market ea-rule" aria-label="Results">
+      <section id="results" className="ea-sec ea-market ea-rule" aria-label="What I do for Merdulié">
         <div className="ea-wrap">
           <div className="ea-market-grid">
             <div data-rv className="ea-market-head">
               <p className="ea-eyebrow">
-                <Words parts={["THE", ["NUMBERS", "ea-purplew"]]} />
+                <Words parts={["BEHIND", ["THE STORE", "ea-purplew"]]} />
               </p>
               <h2 className="ea-h2">
-                <Words parts={["Results", "\n", "that compound."]} at={2} />
+                <Words parts={["One store,", "\n", "every channel."]} at={2} />
               </h2>
               <p className="ea-small ea-wrapm">
-                <Words parts={["Measured in Shopify and GA4, Fall 2026. The holiday period included a seasonal sale."]} at={4} />
+                <Words parts={["What I design, build and run for Merdulié, from the storefront to the inbox."]} at={4} />
               </p>
               <div className="ea-mini-arrows ea-arc-arrows">
                 <button type="button" aria-label="Previous project" onClick={() => railStep(-1)} disabled={arc.at <= 2}>
@@ -1209,7 +1210,7 @@ export default function EaselShowcaseTemplate({
               <a className="ea-viewall" href="#merdulie">
                 Merdulié
               </a>
-              <div className="ea-rail" ref={rail} onScroll={railSync} onPointerDown={railDrag} tabIndex={0} aria-label="Results, scroll sideways">
+              <div className="ea-rail" ref={rail} onScroll={railSync} onPointerDown={railDrag} tabIndex={0} aria-label="What I do for Merdulié, scroll sideways">
                 <div className="ea-rail-track">
                   {ARCHIVE.map((a, i) => (
                     <figure key={a.t} className="ea-arc" style={{ ["--i" as string]: i } as CSSProperties}>
@@ -1506,7 +1507,7 @@ export default function EaselShowcaseTemplate({
               <i className="ea-dot" /> <a href="#merdulie">Merdulié</a> <span className="ea-new">Case study</span>
             </li>
             <li><a href="#process">Process</a></li>
-            <li><a href="#results">Results</a></li>
+            <li><a href="#results">Behind the store</a></li>
             <li><a href="#built">Things I've built</a></li>
           </ul>
           <ul>
@@ -1540,7 +1541,7 @@ const CSS =
   ".ea-res{display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff}" +
   ".ea-res b{font-size:clamp(34px,3.4vw,50px);line-height:1;font-weight:600;letter-spacing:-.04em}" +
   ".ea-res p{font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.82)}" +
-  ".ea-phone .ea-phone-big{font-size:clamp(44px,4.6vw,64px);line-height:1;letter-spacing:-.04em}" +
+  ".ea-phone-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}.ea-phone-list li{font-size:clamp(14px,1.25vw,17px);font-weight:500;letter-spacing:-.01em;color:#F4F3EE}.ea-phone-list li:nth-child(even){color:#C8A1B1}" +
   ".ea-phone small{max-width:200px;line-height:1.5}" +
   ".ea-watch{pointer-events:none;white-space:nowrap;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis}" +
   ".ea-plan em{line-height:1.4}" +
