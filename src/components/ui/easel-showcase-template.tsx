@@ -852,7 +852,8 @@ export default function EaselShowcaseTemplate({
     }
   }, [])
 
-  const stage = (n: number) => ({ height: "calc(" + height + " * " + n + ")" })
+  // --ea-k shortens the pinned stages on phones (set in the max-width:767px block)
+  const stage = (n: number) => ({ height: "calc(" + height + " * " + n + " * var(--ea-k, 1))" })
 
   return (
     <div ref={rootRef} className={"ea-root" + (dark ? " ea-dark" : "") + (className ? " " + className : "")} style={style}>
@@ -1887,6 +1888,10 @@ const CSS =
   // tablet / phone
   "@media (max-width:1023px){.ea-links{display:none}.ea-market-grid{grid-template-columns:1fr}.ea-market-right{grid-column:1;margin-top:0}.ea-viewall{position:static;margin-bottom:16px}.ea-price-grid{grid-template-columns:1fr}.ea-foot-grid{grid-template-columns:1fr 1fr}.ea-copy{position:static;grid-column:1/-1}}" +
   "@media (max-width:767px){" +
+  // phones: shorter pinned stages, quicker word reveals, and the "Behind the store" circles as a 3 × 2 grid so vertical swipes never get caught sideways
+  ".ea-root{--ea-k:.65}" +
+  ".ea-w{transition-duration:.45s;transition-delay:calc(var(--i) * 35ms)}" +
+  ".ea-market .ea-rail-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:auto}.ea-market .ea-arc{width:auto}.ea-market .ea-arc div{width:100%;height:auto;aspect-ratio:1;padding:8px}.ea-fits .ea-arc-arrows,.ea-fits .ea-progress{display:none}" +
   ".ea-built-grid{grid-template-columns:1fr;gap:28px}.ea-built-copy{display:contents}.ea-built-intro{order:1;padding-bottom:0}.ea-built-stick{order:2;position:static;height:auto;padding:0}.ea-dev{--pw:min(250px,64vw)}" +
   ".ea-built-steps{order:3;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px;scrollbar-width:none}.ea-built-steps::-webkit-scrollbar{display:none}" +
   ".ea-built-steps li{min-height:0;flex:0 0 82%;scroll-snap-align:start}.ea-built-steps button{opacity:1;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);height:100%;align-content:start}.ea-built-steps li.ea-on button{border-color:var(--ink)}" +
