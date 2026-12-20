@@ -837,6 +837,12 @@ export default function EaselShowcaseTemplate({
       }
       kick()
     }
+    // Lenis fires this inside its own frame: draw now instead of a frame later, so cards never trail the page
+    const tick = () => {
+      if (raf) cancelAnimationFrame(raf)
+      frame(performance.now())
+    }
+    window.addEventListener("ea:scroll", tick)
     window.addEventListener("scroll", kick, { passive: true })
     window.addEventListener("resize", onResize)
     mq.addEventListener("change", onMq)
@@ -846,6 +852,7 @@ export default function EaselShowcaseTemplate({
       window.clearTimeout(heroIn)
       io.disconnect()
       pileEl?.removeEventListener("pointermove", onPile)
+      window.removeEventListener("ea:scroll", tick)
       window.removeEventListener("scroll", kick)
       window.removeEventListener("resize", onResize)
       mq.removeEventListener("change", onMq)
