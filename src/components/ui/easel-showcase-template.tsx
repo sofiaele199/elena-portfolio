@@ -234,7 +234,7 @@ const PLOT = {
   url: "https://plotwellevents.vercel.app/",
   host: "plotwellevents.vercel.app",
   blurb: "An event planner I built for myself that keeps each event's budget, tasks, shopping list and guest list in one shared app that works offline.",
-  stack: "Supabase",
+  stack: ["Coded with Claude Code and GitHub Copilot", "Supabase backend"],
   screens: [
     { k: "plot-projects", t: "Every event at a glance", d: "What's left in each budget, open tasks and RSVPs due this week, on one home screen.", hot: [[82, 2.5, 14, 6, 6, "Notifications"], [4, 73, 92, 18.5, 1, "Open Spring Pop-Up"]] as Hot[] },
     { k: "plot-budget", t: "A budget that tells the truth", d: "Spent versus committed, deposits and due dates, even vendors billed in euros at the day's rate.", hot: TABS },
@@ -1368,7 +1368,7 @@ export default function EaselShowcaseTemplate({
                   {PLOT.name} <span>App</span>
                 </h3>
                 <p>{PLOT.blurb}</p>
-                <p className="ea-built-meta">Built with {PLOT.stack}</p>
+                <p className="ea-built-meta">{PLOT.stack[0]}<br />{PLOT.stack[1]}</p>
                 <a className="ea-btn" href={PLOT.url} target="_blank" rel="noopener noreferrer">
                   Open {PLOT.name} <Svg d={ICON.out} size={12} stroke={2} />
                 </a>
