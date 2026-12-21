@@ -221,6 +221,9 @@ const PROJECTS: Project[] = [
   { id: "ingenio", name: "Ingenio Billing", kind: "Medical and dental billing, Puerto Rico", img: "ingenio", host: "ingeniobilling.com", url: "https://ingeniobilling.com/", bg: "#FBFAF6", fg: "#48372F",
     d: "A warm, bilingual site for a revenue cycle management firm. It leads with proof, a 96 to 99% collection rate, then walks practices through services, process and team, with WhatsApp one tap away.",
     spec: [["Built with", "Custom code, Vercel"], ["Languages", "Spanish and English"], ["Features", "Animated stats, service guide, WhatsApp contact, cookie consent"]] },
+  { id: "kuates", name: "Kuates", kind: "Sandwich food truck, San Juan", img: "kuate", host: "kuatespr.com", url: "https://kuatespr.com/", bg: "#6D6943", fg: "#F4F3EE",
+    d: "A bold, playful site for a food truck. The full menu by time of day, two simple ways to order, walk-up or online for pickup, and hours and directions one tap away.",
+    spec: [["Built with", "Shopify, custom theme code"], ["Language", "Spanish"], ["Features", "Daypart menu, online pickup ordering, hours and directions"]] },
 ]
 const SLIDE_URLS = ["https://merdulie.com/", "https://www.billingcontrolpr.com/", "https://accpuertorico.org/", "https://www.mekaconsultingllc.com/", "https://www.asterlanedigital.com/"]
 // things built for fun: a playable phone. Hotspots are % boxes on the 1170 × 2532 screenshots
@@ -243,7 +246,7 @@ const PLOT = {
   ],
 }
 
-const CLIENTS = ["Merdulié", "Billing Control", "ACC Puerto Rico", "MEKA Consulting", "Asterlane Digital", "Ingenio Billing", "Mer de Lumière"]
+const CLIENTS = ["Merdulié", "Billing Control", "ACC Puerto Rico", "MEKA Consulting", "Asterlane Digital", "Ingenio Billing", "Kuates", "Mer de Lumière"]
 const NAV = [["Work", "#work"], ["Projects", "#projects"], ["Merdulié", "#merdulie"], ["Process", "#process"], ["Contact", "mail"], ["Toolkit", "#toolkit"], ["Education", "#education"]]
 
 // line-art doodles: one path set per icon, drawn on a 24-unit grid
@@ -975,7 +978,7 @@ export default function EaselShowcaseTemplate({
             <h2 className="ea-h2">
               <Words parts={["Designed, coded", "\n", "and live."]} at={2} />
             </h2>
-            <span className="ea-tag ea-ink ea-pop ea-t5">6 sites, 1 desk</span>
+            <span className="ea-tag ea-ink ea-pop ea-t5">7 sites, 1 desk</span>
           </div>
           <div className="ea-banner" data-rv>
             {SLIDES.map((k, i) => (
@@ -1294,7 +1297,7 @@ export default function EaselShowcaseTemplate({
               <Words parts={["Pull a file to open it. Every site is live, so go take a look."]} at={4} />
             </p>
           </div>
-          <div className="ea-cabinet" data-rv>
+          <div className="ea-cabinet" data-rv style={{ ["--n" as string]: PROJECTS.length } as CSSProperties}>
             {PROJECTS.map((p, i) => {
               const open = file === i
               return (
@@ -1481,7 +1484,7 @@ export default function EaselShowcaseTemplate({
                 <br />
                 websites
               </h3>
-              <p className="ea-small">Merdulié, Billing Control, ACC Puerto Rico, MEKA Consulting, Asterlane Digital and Ingenio Billing, each designed, coded and live.</p>
+              <p className="ea-small">Merdulié, Billing Control, ACC Puerto Rico, MEKA Consulting, Asterlane Digital, Ingenio Billing and Kuates, each designed, coded and live.</p>
               <a className="ea-btn" href="#work">
                 See the work
               </a>
@@ -1787,7 +1790,7 @@ const CSS =
   ".ea-file:first-child{margin-top:0}" +
   ".ea-file:not(.ea-open):hover{transform:translate3d(0,-8px,0)}" +
   ".ea-file.ea-open{transform:translate3d(0,-6px,0);box-shadow:0 -14px 30px -18px rgba(72,55,47,.4),0 30px 60px -40px rgba(72,55,47,.45)}" +
-  ".ea-file::before{content:'';position:absolute;top:-18px;left:calc(var(--i) * 16%);width:min(190px,30%);height:30px;background:var(--bg);border-radius:12px 14px 0 0;clip-path:polygon(0 0,86% 0,100% 100%,0 100%)}" +
+  ".ea-file::before{content:'';position:absolute;top:-18px;left:calc(var(--i) * (100% - min(190px,30%)) / (var(--n) - 1));width:min(190px,30%);height:30px;background:var(--bg);border-radius:12px 14px 0 0;clip-path:polygon(0 0,86% 0,100% 100%,0 100%)}" +
   ".ea-file-tab{position:relative;width:100%;display:grid;grid-template-columns:44px minmax(0,auto) 1fr 32px;align-items:center;gap:16px;padding:22px clamp(18px,2.6vw,36px) 30px;text-align:left;color:inherit;cursor:pointer;background:none;border:0;font:inherit}" +
   ".ea-file-no{font-size:12px;font-weight:600;letter-spacing:.12em;opacity:.6}" +
   ".ea-file-name{font-size:clamp(22px,2.4vw,34px);font-weight:300;letter-spacing:-.01em;line-height:1.1}" +
@@ -1918,7 +1921,7 @@ const CSS =
   ".ea-ball{width:48px;height:48px}.ea-ball svg{width:24px;height:24px}" +
   ".ea-trust-head{flex-direction:column;align-items:flex-start}" +
   ".ea-gate .ea-t5{display:none}" +
-  ".ea-files-head{flex-direction:column;align-items:flex-start}.ea-file-tab{grid-template-columns:30px 1fr 32px;gap:10px;padding:18px 16px 26px}.ea-file-kind{display:none}.ea-file-inner{grid-template-columns:1fr;padding:0 16px}.ea-file{margin-top:-8px}.ea-file::before{left:calc(var(--i) * 12%);width:30%;top:-12px;height:22px}.ea-file-tab{padding-bottom:30px}.ea-file-info dl div{grid-template-columns:92px 1fr}" +
+  ".ea-files-head{flex-direction:column;align-items:flex-start}.ea-file-tab{grid-template-columns:30px 1fr 32px;gap:10px;padding:18px 16px 26px}.ea-file-kind{display:none}.ea-file-inner{grid-template-columns:1fr;padding:0 16px}.ea-file{margin-top:-8px}.ea-file::before{left:calc(var(--i) * 70% / (var(--n) - 1));width:30%;top:-12px;height:22px}.ea-file-tab{padding-bottom:30px}.ea-file-info dl div{grid-template-columns:92px 1fr}" +
   ".ea-switch,.ea-more{display:none}.ea-watch{left:14px;bottom:14px;max-width:calc(100% - 128px);padding:0 12px;font-size:11.5px}.ea-arrows{right:14px;bottom:12px}" +
   ".ea-arch{height:auto;min-height:520px}.ea-arch>img{inset:0 0 auto auto;width:100%;height:56%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}" +
   "}" +
