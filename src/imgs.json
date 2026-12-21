@@ -29,5 +29,11 @@
   "plot-tobuy": "/img/plot-tobuy.webp",
   "plot-guests": "/img/plot-guests.webp",
   "plot-sharing": "/img/plot-sharing.webp",
-  "plot-reminders": "/img/plot-reminders.webp"
+  "plot-reminders": "/img/plot-reminders.webp",
+  "cert-google": "/img/cert-google.webp",
+  "cert-google-sm": "/img/cert-google-sm.webp",
+  "cert-vogue": "/img/cert-vogue.webp",
+  "cert-vogue-sm": "/img/cert-vogue-sm.webp",
+  "cert-hubspot": "/img/cert-hubspot.webp",
+  "cert-hubspot-sm": "/img/cert-hubspot-sm.webp"
 }

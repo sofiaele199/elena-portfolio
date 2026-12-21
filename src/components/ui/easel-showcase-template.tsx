@@ -267,6 +267,12 @@ const DOODLES = [
   "M6 6h12v12H6z M9 9h6v6H9z",
 ]
 
+const CERTS = [
+  { k: "cert-google", by: "Google · Coursera", t: "Project Management Professional Certificate", d: "Dec 2026 · 7 courses", w: 1600, h: 1236, url: "https://coursera.org/verify/professional-cert/SBF7Z778P39A" },
+  { k: "cert-vogue", by: "Vogue College of Fashion", t: "Marketing Digital y Comunicación de Moda y Lujo", d: "May to Aug 2025", w: 1131, h: 1600 },
+  { k: "cert-hubspot", by: "HubSpot Academy", t: "Digital Marketing Certified", d: "Oct 2024", w: 1140, h: 880 },
+]
+
 const MENU = [["Home", "#top"], ["Work", "#work"], ["Process", "#process"], ["Toolkit", "#toolkit"], ["Merdulié", "#merdulie"], ["Behind the store", "#results"], ["Projects", "#projects"], ["Things I've built", "#built"], ["Education", "#education"], ["Contact", "mail"]]
 
 const ICON = {
@@ -462,6 +468,25 @@ export default function EaselShowcaseTemplate({
       window.removeEventListener("pointerdown", onDown)
     }
   }, [menu])
+
+  // certificate lightbox: Escape or a backdrop click closes it, focus returns to the paper that opened it
+  const [cert, setCert] = useState(-1)
+  const certBtn = useRef(null as HTMLElement | null)
+  const certClose = useRef(null as HTMLButtonElement | null)
+  useEffect(() => {
+    if (cert < 0) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCert(-1) }
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = "hidden"
+    certClose.current?.focus()
+    window.addEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      html.style.overflow = prev
+      certBtn.current?.focus()
+    }
+  }, [cert])
 
   // toolkit rows: auto-drift, but they are real scrollers you can drag, swipe or trackpad through
   useEffect(() => {
@@ -1434,10 +1459,41 @@ export default function EaselShowcaseTemplate({
             </div>
             <div className="ea-plan ea-p3">
               <small>Certificates</small>
-              <b>+2</b>
-              <em>Vogue College of Fashion, Digital Marketing for Fashion and Luxury. HubSpot Academy, Digital Marketing.</em>
+              <b>+3</b>
+              <em>Google Project Management, Vogue College of Fashion and HubSpot Academy.</em>
             </div>
           </div>
+        </div>
+        <div id="certificates" className="ea-wrap ea-certs">
+          <div data-rv className="ea-files-head">
+            <div>
+              <p className="ea-eyebrow">Certificates</p>
+              <h3 className="ea-h3">
+                <Words parts={["Signed, sealed, framed"]} />
+              </h3>
+            </div>
+            <p className="ea-small">Open any certificate to see it full size.</p>
+          </div>
+          <ul className="ea-cert-row" data-rv>
+            {CERTS.map((c, i) => (
+              <li key={c.k} style={{ ["--i" as string]: i } as CSSProperties}>
+                <button
+                  type="button"
+                  className="ea-mat"
+                  aria-label={"View " + c.by + ", " + c.t + ", full size"}
+                  onClick={(e) => { certBtn.current = e.currentTarget; setCert(i) }}
+                >
+                  <img src={pic(c.k + "-sm")} width={c.w} height={c.h} alt="" loading="lazy" decoding="async" />
+                </button>
+                <small>{c.by}</small>
+                <b>{c.t}</b>
+                <em>{c.d}</em>
+                {c.url && (
+                  <a className="ea-textlink ea-verify" href={c.url} target="_blank" rel="noopener noreferrer">Verify ↗</a>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -1534,6 +1590,32 @@ export default function EaselShowcaseTemplate({
           <p className="ea-copy">© 2026 Elena Jiménez Flores.</p>
         </div>
       </footer>
+
+      {cert >= 0 && (
+        <div
+          className="ea-lb"
+          role="dialog"
+          aria-modal="true"
+          aria-label={CERTS[cert].by + ", " + CERTS[cert].t}
+          onClick={(e) => { if (e.target === e.currentTarget) setCert(-1) }}
+        >
+          <figure>
+            <img src={pic(CERTS[cert].k)} width={CERTS[cert].w} height={CERTS[cert].h} alt={CERTS[cert].by + ", " + CERTS[cert].t + " certificate"} />
+            <figcaption>
+              <span>
+                <small>{CERTS[cert].by} · {CERTS[cert].d}</small>
+                <b>{CERTS[cert].t}</b>
+              </span>
+              {CERTS[cert].url && (
+                <a className="ea-lb-verify" href={CERTS[cert].url} target="_blank" rel="noopener noreferrer">Verify ↗</a>
+              )}
+              <button ref={certClose} type="button" className="ea-lb-x" aria-label="Close" onClick={() => setCert(-1)}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </div>
   )
 }
@@ -1847,6 +1929,30 @@ const CSS =
   ".ea-p3{left:62%;top:14%;z-index:1}" +
   ".ea-in .ea-p1{transform:rotate(-3deg)}.ea-in .ea-p2{transform:rotate(-1deg);transition-delay:.1s}.ea-in .ea-p3{transform:rotate(5deg);transition-delay:.2s}" +
   ".ea-pop-pill{position:absolute;right:12px;top:12px;height:20px;padding:0 9px;border-radius:999px;background:#fff;color:#48372F;font-size:9.5px;font-weight:600;display:inline-flex;align-items:center;transform:rotate(8deg)}" +
+  // certificates: framed papers on a shelf; the white mat keeps every certificate uncropped
+  ".ea-certs{margin-top:clamp(56px,8vh,96px)}" +
+  ".ea-cert-row{list-style:none;margin:0;padding:8px 0 0;display:flex;align-items:flex-end;gap:clamp(28px,4vw,64px);--mh:clamp(210px,19vw,270px)}" +
+  ".ea-cert-row li{flex:0 0 auto;width:min-content;display:flex;flex-direction:column;opacity:0;transform:translate3d(0,40px,0);transition:opacity .8s " + EASE + ",transform .9s cubic-bezier(.34,1.3,.64,1);transition-delay:calc(var(--i) * 110ms)}" +
+  ".ea-cert-row li:nth-child(1){--r:-2deg}.ea-cert-row li:nth-child(2){--r:1.5deg}.ea-cert-row li:nth-child(3){--r:-1deg}" +
+  ".ea-cert-row.ea-in li{opacity:1;transform:none}" +
+  ".ea-mat{display:block;padding:12px;background:#fff;border:1px solid var(--line);border-radius:4px;cursor:zoom-in;box-shadow:0 1px 0 var(--line),0 30px 40px -28px rgba(72,55,47,.32);transform:rotate(var(--r));transition:transform .5s " + EASE + ",box-shadow .5s " + EASE + "}" +
+  ".ea-mat img{display:block;height:var(--mh);width:auto;max-width:none}" +
+  ".ea-mat:hover,.ea-mat:focus-visible{transform:translate3d(0,-8px,0) rotate(0deg);box-shadow:0 1px 0 var(--line),0 40px 50px -30px rgba(72,55,47,.4)}" +
+  ".ea-mat:focus-visible{outline:2px solid var(--red);outline-offset:4px}" +
+  ".ea-cert-row small{margin-top:22px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}" +
+  ".ea-cert-row b{margin-top:6px;font-size:15px;line-height:1.3;font-weight:500;letter-spacing:-.01em}" +
+  ".ea-cert-row em{margin-top:4px;font-style:normal;font-size:12.5px;color:var(--mute)}" +
+  ".ea-cert-row .ea-verify{margin-top:10px;align-self:flex-start;font-size:11px}" +
+  ".ea-lb{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:clamp(16px,4vw,48px);background:rgba(72,55,47,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:zoom-out;animation:ea-lb-in .35s " + EASE + "}" +
+  ".ea-lb figure{margin:0;display:flex;flex-direction:column;max-width:100%;background:var(--card);border-radius:14px;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45);cursor:auto;animation:ea-lb-up .45s " + EASE + "}" +
+  ".ea-lb img{display:block;max-width:min(1100px,100%);max-height:calc(100svh - 170px);width:auto;height:auto;margin:0 auto;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px}" +
+  ".ea-lb figcaption{display:flex;align-items:center;gap:16px;padding:14px 4px 2px}" +
+  ".ea-lb figcaption>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}" +
+  ".ea-lb small{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}" +
+  ".ea-lb b{font-size:15px;font-weight:500}" +
+  ".ea-lb-verify{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:background .35s " + EASE + ",color .35s " + EASE + "}.ea-lb-verify:hover{background:var(--ink);color:var(--bg)}" +
+  ".ea-lb-x{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .3s " + EASE + "}.ea-lb-x:hover{transform:rotate(90deg)}" +
+  "@keyframes ea-lb-in{from{opacity:0}}@keyframes ea-lb-up{from{opacity:0;transform:translate3d(0,24px,0) scale(.97)}}" +
   // lime
   ".ea-lime-sec{padding:0 clamp(16px,8.75vw,126px) clamp(16px,2vh,24px)}" +
   ".ea-lime{position:relative;height:clamp(200px,26vh,260px);border-radius:16px;background:var(--lime);color:#F4F3EE;overflow:hidden}" +
@@ -1918,6 +2024,9 @@ const CSS =
   ".ea-bento{grid-template-columns:1fr}.ea-col-r{padding-top:0}" +
   ".ea-duo-grid{grid-template-columns:1fr}" +
   ".ea-plan{width:42%;height:auto;aspect-ratio:1}.ea-p1{left:0}.ea-p2{left:29%;height:auto}.ea-p3{left:58%}" +
+  ".ea-cert-row{--mh:210px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * clamp(20px,7.1vw,102px));padding:16px clamp(20px,7.1vw,102px) 12px;scroll-padding:0 clamp(20px,7.1vw,102px);gap:24px;align-items:flex-start;scrollbar-width:none}.ea-cert-row::-webkit-scrollbar{display:none}" +
+  ".ea-cert-row li{scroll-snap-align:start}" +
+  ".ea-lb{padding:12px}.ea-lb img{max-height:calc(100svh - 190px)}.ea-lb figcaption{flex-wrap:wrap;gap:10px 12px}.ea-lb figcaption>span{flex-basis:100%}" +
   ".ea-ball{width:48px;height:48px}.ea-ball svg{width:24px;height:24px}" +
   ".ea-trust-head{flex-direction:column;align-items:flex-start}" +
   ".ea-gate .ea-t5{display:none}" +
@@ -1933,5 +2042,6 @@ const CSS =
   ".ea-w{opacity:1;filter:none;transform:none}" +
   ".ea-late,.ea-fade,.ea-bcard,.ea-banner,.ea-meet,.ea-arch,.ea-market-right,.ea-plans,.ea-arc div{opacity:1;filter:none;transform:none}" +
   ".ea-logos-track{animation:none}" +
+  ".ea-cert-row li,.ea-mat{transition:none!important}.ea-cert-row li{opacity:1;transform:none}.ea-lb,.ea-lb figure{animation:none}" +
   "}" +
   ".ea-reduce .ea-w{transition:none;opacity:1;filter:none;transform:none}"
